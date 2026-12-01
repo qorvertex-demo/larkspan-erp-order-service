@@ -1,0 +1,21 @@
+# Configures a WildFly 26 standalone-full server for erp-order-service and
+# erp-billing. Run once per server:
+#   $JBOSS_HOME/bin/jboss-cli.sh --file=configure.cli \
+#       -Derp.db.host=erp-sql -Derp.db.user=erp_app -Derp.db.password=...
+embed-server --server-config=standalone-full.xml --std-out=echo
+
+# The SQL Server JDBC driver, deployed as a module beforehand (see README).
+/subsystem=datasources/jdbc-driver=sqlserver:add(driver-name=sqlserver, driver-module-name=com.microsoft.sqlserver, driver-xa-datasource-class-name=com.microsoft.sqlserver.jdbc.SQLServerXADataSource)
+
+data-source add --name=ErpDS --jndi-name=java:jboss/datasources/ErpDS --driver-name=sqlserver \
+    --connection-url=jdbc:sqlserver://${erp.db.host}:1433;databaseName=LarkspanERP;encrypt=true;trustServerCertificate=true \
+    --user-name=${erp.db.user} --password=${erp.db.password} \
+    --min-pool-size=5 --max-pool-size=40 --validate-on-match=true \
+    --check-valid-connection-sql="SELECT 1"
+
+# OrderSubmitted is a topic: billing and the order-events-bridge each get every order.
+# The java:jboss/exported entry is what remote clients (the bridge) look up.
+jms-topic add --topic-address=OrderSubmitted --entries=["java:/jms/topic/OrderSubmitted","java:jboss/exported/jms/topic/OrderSubmitted"]
+jms-queue add --queue-address=InvoicePosted --entries=["java:/jms/queue/InvoicePosted"] --durable=true
+
+stop-embedded-server

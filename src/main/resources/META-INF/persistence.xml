@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
+             version="2.2">
+  <!-- The ERP database (SQL Server). The datasource is defined in WildFly by wildfly/configure.cli. -->
+  <persistence-unit name="erp" transaction-type="JTA">
+    <jta-data-source>java:jboss/datasources/ErpDS</jta-data-source>
+    <class>com.larkspan.erp.orders.domain.Customer</class>
+    <class>com.larkspan.erp.orders.domain.Item</class>
+    <class>com.larkspan.erp.orders.domain.OrderHeader</class>
+    <class>com.larkspan.erp.orders.domain.OrderLine</class>
+    <exclude-unlisted-classes>true</exclude-unlisted-classes>
+    <properties>
+      <property name="hibernate.dialect" value="org.hibernate.dialect.SQLServer2012Dialect"/>
+      <!-- The schema belongs to erp-db; Hibernate must never change it. -->
+      <property name="hibernate.hbm2ddl.auto" value="none"/>
+    </properties>
+  </persistence-unit>
+</persistence>

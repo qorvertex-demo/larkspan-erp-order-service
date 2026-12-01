@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.larkspan.erp</groupId>
+  <artifactId>erp-order-service</artifactId>
+  <version>3.9.2</version>
+  <packaging>war</packaging>
+  <name>erp-order-service</name>
+  <description>Legacy order entry: the SOAP OrderService on WildFly</description>
+
+  <properties>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <failOnMissingWebXml>false</failOnMissingWebXml>
+    <!-- order-v1.xsd is owned by the contracts repository, checked out beside this one. -->
+    <contracts.dir>${project.basedir}/../larkspan-contracts</contracts.dir>
+  </properties>
+
+  <dependencies>
+    <!-- Supplied by WildFly: JAX-WS, JAXB, JPA (Hibernate), JMS (Artemis), EJB, CDI. -->
+    <dependency>
+      <groupId>javax</groupId>
+      <artifactId>javaee-api</artifactId>
+      <version>8.0.1</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>erp-order-service</finalName>
+    <plugins>
+      <!-- The WSDL imports order-v1.xsd by relative location, so the schema is
+           copied next to it in the WAR. The schema itself is never edited here. -->
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>copy-order-schema</id>
+            <phase>generate-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/${project.build.finalName}/WEB-INF/wsdl</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${contracts.dir}/xsd</directory>
+                  <includes><include>order-v1.xsd</include></includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

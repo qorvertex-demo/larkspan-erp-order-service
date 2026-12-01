@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The published contract of the partner OrderService. The message types live in
+  order-v1.xsd (contracts repository), copied beside this file at build time.
+-->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:ord="urn:larkspan:orders:v1"
+                  xmlns:flt="urn:larkspan:orders:v1:faults"
+                  name="OrderService"
+                  targetNamespace="urn:larkspan:orders:v1">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:larkspan:orders:v1:faults">
+      <xsd:import namespace="urn:larkspan:orders:v1" schemaLocation="order-v1.xsd"/>
+      <xsd:element name="OrderRejected" type="xsd:string"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="SubmitOrderRequest">
+    <wsdl:part name="body" element="ord:SubmitOrder"/>
+  </wsdl:message>
+  <wsdl:message name="SubmitOrderResponse">
+    <wsdl:part name="body" element="ord:SubmitOrderResult"/>
+  </wsdl:message>
+  <wsdl:message name="GetOrderStatusRequest">
+    <wsdl:part name="body" element="ord:GetOrderStatus"/>
+  </wsdl:message>
+  <wsdl:message name="GetOrderStatusResponse">
+    <wsdl:part name="body" element="ord:GetOrderStatusResult"/>
+  </wsdl:message>
+  <wsdl:message name="OrderRejectedFault">
+    <wsdl:part name="fault" element="flt:OrderRejected"/>
+  </wsdl:message>
+
+  <wsdl:portType name="OrderServicePortType">
+    <wsdl:operation name="SubmitOrder">
+      <wsdl:input message="ord:SubmitOrderRequest"/>
+      <wsdl:output message="ord:SubmitOrderResponse"/>
+      <wsdl:fault name="OrderRejected" message="ord:OrderRejectedFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetOrderStatus">
+      <wsdl:input message="ord:GetOrderStatusRequest"/>
+      <wsdl:output message="ord:GetOrderStatusResponse"/>
+      <wsdl:fault name="OrderRejected" message="ord:OrderRejectedFault"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="OrderServiceBinding" type="ord:OrderServicePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="SubmitOrder">
+      <soap:operation soapAction="urn:larkspan:orders:v1/SubmitOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderRejected"><soap:fault name="OrderRejected" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetOrderStatus">
+      <soap:operation soapAction="urn:larkspan:orders:v1/GetOrderStatus"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="OrderRejected"><soap:fault name="OrderRejected" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderServicePort" binding="ord:OrderServiceBinding">
+      <soap:address location="http://erp-orders:8080/erp-order-service/OrderService"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
